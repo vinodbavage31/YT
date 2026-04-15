@@ -144,7 +144,7 @@
     letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -155,6 +155,13 @@
     flex: 1;
     height: 0.5px;
     background: var(--border);
+  }
+
+  .featured-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1rem;
   }
 
   .featured-player {
@@ -357,76 +364,6 @@
     gap: 10px;
   }
 
-  /* ── MODAL ── */
-  .modal-bg {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.9);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(8px);
-  }
-
-  .modal-bg.open { display: flex; }
-
-  .modal {
-    width: min(90vw, 960px);
-    background: var(--surface);
-    border: 0.5px solid var(--border-hover);
-    border-radius: 10px;
-    overflow: hidden;
-    animation: modalIn 0.25s ease;
-  }
-
-  @keyframes modalIn {
-    from { opacity: 0; transform: scale(0.95); }
-    to   { opacity: 1; transform: scale(1); }
-  }
-
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px;
-    border-bottom: 0.5px solid var(--border);
-  }
-
-  .modal-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text);
-  }
-
-  .modal-close {
-    width: 28px;
-    height: 28px;
-    background: var(--surface2);
-    border: 0.5px solid var(--border);
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-    font-size: 16px;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .modal-close:hover { background: var(--red-dim); color: var(--red); }
-
-  .modal-player {
-    aspect-ratio: 16/9;
-    background: #000;
-  }
-
-  .modal-player iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-  }
-
   /* ── FOOTER ── */
   footer {
     border-top: 0.5px solid var(--border);
@@ -472,9 +409,11 @@
 <!-- FEATURED PLAYER -->
 <section class="featured-section">
   <div class="section-label">Featured Video</div>
+  <div class="featured-title" id="featuredTitle">Video 01 — Update This Title</div>
   <div class="featured-player">
     <iframe
-      src="https://www.youtube.com/embed/IxnEP7BCygA?start=582&rel=0&modestbranding=1"
+      id="featuredIframe"
+      src="https://www.youtube.com/embed/IxnEP7BCygA?rel=0&modestbranding=1"
       title="Featured Video"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       allowfullscreen>
@@ -511,21 +450,6 @@
   <div class="video-grid" id="videoGrid"></div>
 </section>
 
-<!-- MODAL -->
-<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="modalTitle">Video</div>
-      <div class="modal-close" onclick="closeModal(true)">✕</div>
-    </div>
-    <div class="modal-player">
-      <iframe id="modalIframe" src="" title="Video Player"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen></iframe>
-    </div>
-  </div>
-</div>
-
 <footer>
   Built with <span>♥</span> — All views are tracked by YouTube &nbsp;·&nbsp; Update video IDs in the script below
 </footer>
@@ -534,9 +458,9 @@
   /* ── VIDEO DATA ──────────────────────────────────────────────
      Replace the videoId values with your own YouTube video IDs.
      The thumbnail is fetched automatically from YouTube.
-     title    = shown on the card and in the modal
-     videoId  = the part after ?v= in the YouTube URL
-     duration = display only, update manually
+     title    = shown on the card and in the featured player.
+     videoId  = the part after ?v= in the YouTube URL.
+     duration = display only, update manually.
   ──────────────────────────────────────────────────────────── */
   const videos = [
     { videoId: 'IxnEP7BCygA', title: 'Video 01 — Update This Title', duration: '9:42' },
@@ -589,29 +513,15 @@
         </div>
       </div>
     `;
-    card.addEventListener('click', () => openModal(v.videoId, v.title));
+    card.addEventListener('click', () => playFeaturedVideo(v.videoId, v.title));
     grid.appendChild(card);
   });
 
-  function openModal(videoId, title) {
-    document.getElementById('modalTitle').textContent = title;
-    document.getElementById('modalIframe').src =
+  function playFeaturedVideo(videoId, title) {
+    document.getElementById('featuredTitle').textContent = title;
+    document.getElementById('featuredIframe').src =
       `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
-    document.getElementById('modalBg').classList.add('open');
-    document.body.style.overflow = 'hidden';
   }
-
-  function closeModal(e) {
-    if (e === true || e.target === document.getElementById('modalBg')) {
-      document.getElementById('modalIframe').src = '';
-      document.getElementById('modalBg').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-  }
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal(true);
-  });
 </script>
 </body>
 </html>
